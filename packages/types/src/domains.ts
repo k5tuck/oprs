@@ -226,8 +226,8 @@ export interface SimulationParameter {
   name: string;
   type: 'number' | 'string' | 'boolean' | 'enum' | 'array' | 'object' | 'file';
   label: string;
-  description: string;
-  required: boolean;
+  description?: string;
+  required?: boolean;
   default?: unknown;
   min?: number;
   max?: number;
@@ -245,9 +245,9 @@ export interface SimulationOutputSchema {
 
 export interface SimulationOutputField {
   name: string;
-  type: 'scalar' | 'vector' | 'tensor' | 'mesh' | 'trajectory' | 'spectrum' | 'image';
+  type: 'scalar' | 'vector' | 'tensor' | 'mesh' | 'trajectory' | 'spectrum' | 'image' | 'matrix';
   unit?: string;
-  description: string;
+  description?: string;
 }
 
 export interface VisualizationMapping {

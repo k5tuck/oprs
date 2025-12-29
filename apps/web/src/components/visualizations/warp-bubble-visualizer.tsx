@@ -230,15 +230,14 @@ function WarpBubble({
   showField?: boolean;
 }) {
   const bubbleRef = useRef<THREE.Group>(null);
-  const fieldRef = useRef<THREE.Mesh>(null);
+  const fieldMaterialRef = useRef<THREE.ShaderMaterial>(null);
 
   // Animate bubble distortion based on velocity
   useFrame((state) => {
-    if (fieldRef.current) {
-      const material = fieldRef.current.material as THREE.ShaderMaterial;
-      if (material.uniforms) {
-        material.uniforms.time.value = state.clock.elapsedTime;
-        material.uniforms.velocity.value = velocity;
+    if (fieldMaterialRef.current) {
+      if (fieldMaterialRef.current.uniforms) {
+        fieldMaterialRef.current.uniforms.time.value = state.clock.elapsedTime;
+        fieldMaterialRef.current.uniforms.velocity.value = velocity;
       }
     }
   });
@@ -308,7 +307,7 @@ function WarpBubble({
       {/* Outer bubble surface */}
       <Sphere args={[currentRadius, 64, 64]}>
         <shaderMaterial
-          ref={fieldRef}
+          ref={fieldMaterialRef}
           {...warpFieldShader}
           transparent
           depthWrite={false}
