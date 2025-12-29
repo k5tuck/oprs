@@ -916,6 +916,8 @@ export interface Project {
   updated_at?: string;
   tags: string[];
   papers_count?: number;
+  domainId?: 'physics' | 'biology' | 'chemistry' | 'materials_science' | 'earth_science' | 'interdisciplinary';
+  subdomains?: string[];
 }
 
 export interface CreateProjectData {
@@ -923,6 +925,8 @@ export interface CreateProjectData {
   title?: string;
   description?: string;
   tags?: string[];
+  domainId?: 'physics' | 'biology' | 'chemistry' | 'materials_science' | 'earth_science' | 'interdisciplinary';
+  subdomains?: string[];
 }
 
 export interface Paper {
