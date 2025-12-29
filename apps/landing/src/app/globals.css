@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Navy & Gold Theme - Elegant color palette
+   Colors from palette:
+   - #0a1d2e (dark navy) - HSL: 210 64% 11%
+   - #865e31 (bronze)    - HSL: 31 46% 36%
+   - #d8a865 (gold)      - HSL: 37 57% 62%
+   - #04162a (deep navy) - HSL: 212 83% 9%
+*/
+
+@layer base {
+  :root {
+    /* Landing page uses dark theme by default - Deep navy and gold */
+    --background: 212 83% 9%;
+    --foreground: 37 57% 85%;
+
+    --card: 210 64% 11%;
+    --card-foreground: 37 57% 85%;
+
+    --popover: 210 64% 11%;
+    --popover-foreground: 37 57% 85%;
+
+    --primary: 37 57% 62%;
+    --primary-foreground: 212 83% 9%;
+
+    --secondary: 210 50% 15%;
+    --secondary-foreground: 37 57% 85%;
+
+    --muted: 210 40% 18%;
+    --muted-foreground: 37 30% 60%;
+
+    --accent: 31 46% 36%;
+    --accent-foreground: 37 57% 85%;
+
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 37 57% 85%;
+
+    --border: 210 40% 20%;
+    --input: 210 40% 20%;
+    --ring: 37 57% 62%;
+
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* Selection - Gold accent */
+::selection {
+  background: hsl(37 57% 62% / 0.3);
+  color: hsl(var(--foreground));
+}

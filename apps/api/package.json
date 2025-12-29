@@ -1,0 +1,37 @@
+{
+  "name": "@oprs/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OPRS Backend API Service",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "test": "vitest run",
+    "clean": "rm -rf dist",
+    "db:push": "cd ../../packages/database && pnpm db:push",
+    "db:studio": "cd ../../packages/database && pnpm db:studio"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.0",
+    "@oprs/ai-core": "workspace:*",
+    "@oprs/database": "workspace:*",
+    "@oprs/types": "workspace:*",
+    "bcryptjs": "^2.4.3",
+    "drizzle-orm": "^0.37.0",
+    "hono": "^4.6.0",
+    "minio": "^8.0.6",
+    "resend": "^6.6.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}

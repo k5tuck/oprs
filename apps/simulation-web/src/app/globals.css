@@ -1,0 +1,252 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Navy & Gold Theme - Elegant color palette
+   Colors from palette:
+   - #0a1d2e (dark navy) - HSL: 210 64% 11%
+   - #865e31 (bronze)    - HSL: 31 46% 36%
+   - #d8a865 (gold)      - HSL: 37 57% 62%
+   - #04162a (deep navy) - HSL: 212 83% 9%
+*/
+
+:root {
+  /* Light theme - Cream and navy */
+  --background: 40 33% 96%;
+  --foreground: 212 83% 9%;
+  --card: 40 30% 98%;
+  --card-foreground: 212 83% 9%;
+  --popover: 40 30% 98%;
+  --popover-foreground: 212 83% 9%;
+  --primary: 31 46% 36%;
+  --primary-foreground: 40 33% 96%;
+  --secondary: 37 40% 90%;
+  --secondary-foreground: 212 83% 9%;
+  --muted: 37 30% 92%;
+  --muted-foreground: 210 30% 40%;
+  --accent: 37 57% 62%;
+  --accent-foreground: 212 83% 9%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 40 33% 96%;
+  --border: 37 30% 85%;
+  --input: 37 30% 85%;
+  --ring: 31 46% 36%;
+  --radius: 0.5rem;
+}
+
+.dark {
+  /* Dark theme - Deep navy and gold */
+  --background: 212 83% 9%;
+  --foreground: 37 57% 85%;
+  --card: 210 64% 11%;
+  --card-foreground: 37 57% 85%;
+  --popover: 210 64% 11%;
+  --popover-foreground: 37 57% 85%;
+  --primary: 37 57% 62%;
+  --primary-foreground: 212 83% 9%;
+  --secondary: 210 50% 15%;
+  --secondary-foreground: 37 57% 85%;
+  --muted: 210 40% 18%;
+  --muted-foreground: 37 30% 60%;
+  --accent: 31 46% 36%;
+  --accent-foreground: 37 57% 85%;
+  --destructive: 0 62% 40%;
+  --destructive-foreground: 37 57% 85%;
+  --border: 210 40% 20%;
+  --input: 210 40% 20%;
+  --ring: 37 57% 62%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* VTK.js container styles */
+.vtk-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.vtk-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-muted;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-muted-foreground/30 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/50;
+}
+
+/* ===== Landscape Mode Optimizations ===== */
+
+/* Landscape orientation on tablets and mobile devices */
+@media screen and (orientation: landscape) and (max-height: 600px) {
+  /* Reduce padding in landscape to maximize visualization space */
+  .container {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  /* Make visualization areas take full available height */
+  .simulation-viz-container {
+    height: calc(100vh - 120px);
+    min-height: 300px;
+  }
+
+  /* Compact headers in landscape */
+  .simulation-header {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  /* Hide non-essential elements in tight landscape */
+  .landscape-hide {
+    display: none;
+  }
+
+  /* Stack controls horizontally in landscape */
+  .landscape-horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+/* Landscape on larger screens - maximize visualization real estate */
+@media screen and (orientation: landscape) and (min-width: 1024px) {
+  /* Full-width visualization panels */
+  .viz-panel {
+    min-height: 500px;
+  }
+
+  /* Side-by-side layout for controls and viz */
+  .simulation-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) 3fr;
+    gap: 1rem;
+  }
+
+  /* Optimize 3D viewer height for landscape */
+  .vtk-viewer-landscape {
+    height: calc(100vh - 200px);
+    min-height: 400px;
+    max-height: 800px;
+  }
+}
+
+/* Wide landscape screens (ultrawide monitors) */
+@media screen and (orientation: landscape) and (min-width: 1920px) {
+  .simulation-layout {
+    grid-template-columns: minmax(320px, 400px) 1fr;
+  }
+
+  .vtk-viewer-landscape {
+    height: calc(100vh - 180px);
+  }
+}
+
+/* Specific tablet landscape optimizations */
+@media screen and (orientation: landscape) and (min-width: 768px) and (max-width: 1023px) {
+  /* Compact card headers on tablets */
+  .card-header-compact {
+    padding: 0.75rem;
+  }
+
+  /* Reduce grid gaps */
+  .grid {
+    gap: 0.75rem;
+  }
+
+  /* Optimize tab lists for horizontal space */
+  .tabs-list-compact {
+    gap: 0.25rem;
+  }
+
+  /* Visualization container sizing */
+  .viz-container-tablet {
+    height: calc(100vh - 160px);
+    min-height: 350px;
+  }
+}
+
+/* Phone landscape - prioritize visualization */
+@media screen and (orientation: landscape) and (max-width: 767px) {
+  /* Minimize header space */
+  h1 {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+  }
+
+  /* Compact description text */
+  .page-description {
+    font-size: 0.75rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Full-width visualization */
+  .viz-fullwidth-mobile {
+    width: 100vw;
+    margin-left: -1rem;
+    margin-right: -1rem;
+    border-radius: 0;
+  }
+
+  /* Scrollable controls panel */
+  .controls-panel-mobile {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+}
+
+/* ===== Utility classes for landscape-aware components ===== */
+
+.landscape-full-height {
+  height: auto;
+}
+
+@media (orientation: landscape) {
+  .landscape-full-height {
+    height: calc(100vh - 8rem);
+    min-height: 400px;
+  }
+}
+
+.landscape-grid-horizontal {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (orientation: landscape) and (min-width: 768px) {
+  .landscape-grid-horizontal {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 1280px) {
+  .landscape-grid-horizontal {
+    grid-template-columns: 1fr 3fr;
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "binelek-infrastructure",
+  "version": "1.0.0",
+  "description": "AWS CDK Infrastructure for Binelek Platform",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "cdk": "cdk",
+    "synth": "cdk synth",
+    "deploy": "cdk deploy --all --require-approval never",
+    "deploy:api": "cdk deploy BinelekApiStack --require-approval never",
+    "deploy:db": "cdk deploy BinelekDatabaseStack --require-approval never",
+    "destroy": "cdk destroy --all --force",
+    "diff": "cdk diff",
+    "bootstrap": "cdk bootstrap"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.170.0",
+    "constructs": "^10.4.0",
+    "source-map-support": "^0.5.21"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "aws-cdk": "^2.170.0",
+    "typescript": "^5.7.0"
+  }
+}

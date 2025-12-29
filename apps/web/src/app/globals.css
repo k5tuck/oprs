@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Navy & Gold Theme - Elegant color palette
+   Colors from palette:
+   - #0a1d2e (dark navy) - HSL: 210 64% 11%
+   - #865e31 (bronze)    - HSL: 31 46% 36%
+   - #d8a865 (gold)      - HSL: 37 57% 62%
+   - #04162a (deep navy) - HSL: 212 83% 9%
+*/
+
+@layer base {
+  :root {
+    /* Light theme - Cream and navy */
+    --background: 40 33% 96%;
+    --foreground: 212 83% 9%;
+    --card: 40 30% 98%;
+    --card-foreground: 212 83% 9%;
+    --popover: 40 30% 98%;
+    --popover-foreground: 212 83% 9%;
+    --primary: 31 46% 36%;
+    --primary-foreground: 40 33% 96%;
+    --secondary: 37 40% 90%;
+    --secondary-foreground: 212 83% 9%;
+    --muted: 37 30% 92%;
+    --muted-foreground: 210 30% 40%;
+    --accent: 37 57% 62%;
+    --accent-foreground: 212 83% 9%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 40 33% 96%;
+    --border: 37 30% 85%;
+    --input: 37 30% 85%;
+    --ring: 31 46% 36%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* Dark theme - Deep navy and gold */
+    --background: 212 83% 9%;
+    --foreground: 37 57% 85%;
+    --card: 210 64% 11%;
+    --card-foreground: 37 57% 85%;
+    --popover: 210 64% 11%;
+    --popover-foreground: 37 57% 85%;
+    --primary: 37 57% 62%;
+    --primary-foreground: 212 83% 9%;
+    --secondary: 210 50% 15%;
+    --secondary-foreground: 37 57% 85%;
+    --muted: 210 40% 18%;
+    --muted-foreground: 37 30% 60%;
+    --accent: 31 46% 36%;
+    --accent-foreground: 37 57% 85%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 37 57% 85%;
+    --border: 210 40% 20%;
+    --input: 210 40% 20%;
+    --ring: 37 57% 62%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
