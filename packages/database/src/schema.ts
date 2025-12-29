@@ -31,6 +31,11 @@ export const visualizationFormatEnum = pgEnum('visualization_format', ['vtk', 'o
 export const hypothesisStatusEnum = pgEnum('hypothesis_status', ['draft', 'proposed', 'testing', 'validated', 'refuted', 'refined', 'archived']);
 export const hypothesisOriginEnum = pgEnum('hypothesis_origin', ['manual', 'ai_generated', 'paper_derived', 'experiment_derived', 'synthesis']);
 
+// Domain system enums
+export const domainIdEnum = pgEnum('domain_id', ['physics', 'biology', 'chemistry', 'materials_science', 'earth_science', 'interdisciplinary']);
+export const entityCategoryEnum = pgEnum('entity_category', ['concept', 'entity', 'process', 'property', 'measurement', 'structure']);
+export const semanticTypeEnum = pgEnum('semantic_type', ['causes', 'contains', 'transforms', 'measures', 'describes', 'contradicts', 'supports', 'requires', 'produces', 'inhibits', 'catalyzes', 'binds', 'interacts']);
+
 // Users table
 export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -67,6 +72,12 @@ export const projects = pgTable('projects', {
   description: text('description'),
   status: projectStatusEnum('status').default('active').notNull(),
   tags: jsonb('tags').default([]).notNull(),
+  // Domain configuration
+  domainId: domainIdEnum('domain_id').default('physics').notNull(),
+  subdomains: jsonb('subdomains').default([]).notNull(), // Array of subdomain IDs
+  domainConfig: jsonb('domain_config').default({}).notNull(), // ProjectDomainConfig
+  enabledSimulations: jsonb('enabled_simulations').default([]).notNull(), // Array of simulation type IDs
+  visualizationPreferences: jsonb('visualization_preferences').default({}).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -101,9 +112,14 @@ export const simulations = pgTable('simulations', {
   userId: uuid('user_id').references(() => users.id).notNull(),
   projectId: uuid('project_id').references(() => projects.id),
   name: varchar('name', { length: 255 }).notNull(),
-  type: varchar('type', { length: 50 }).notNull(),
+  type: varchar('type', { length: 50 }).notNull(), // Legacy field, kept for backward compatibility
+  // Domain-aware simulation fields
+  domainId: domainIdEnum('domain_id').default('physics').notNull(),
+  simulationTypeId: varchar('simulation_type_id', { length: 100 }), // References SimulationType.id
+  engineId: varchar('engine_id', { length: 100 }), // References which engine ran it
   parameters: jsonb('parameters').default({}).notNull(),
-  results: jsonb('results'),
+  results: jsonb('results'), // SimulationOutputData
+  visualizationHints: jsonb('visualization_hints').default([]).notNull(), // Array of VisualizationHint
   status: simulationStatusEnum('status').default('pending').notNull(),
   progress: integer('progress').default(0).notNull(),
   errorMessage: text('error_message'),
@@ -325,6 +341,57 @@ export const paperEquations = pgTable('paper_equations', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// Knowledge Graph Entities table (domain-aware)
+export const kgEntities = pgTable('kg_entities', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  projectId: uuid('project_id').references(() => projects.id).notNull(),
+  // Domain-aware entity type
+  domainId: domainIdEnum('domain_id').notNull(),
+  entityType: varchar('entity_type', { length: 100 }).notNull(), // e.g., 'gene', 'molecule', 'vacuum_field'
+  category: entityCategoryEnum('category').notNull(),
+  // Core properties
+  label: varchar('label', { length: 500 }).notNull(),
+  description: text('description'),
+  properties: jsonb('properties').default({}).notNull(), // Domain-specific properties
+  // Vector embedding for similarity search
+  vectorId: varchar('vector_id', { length: 100 }), // Reference to Qdrant vector
+  embedding: jsonb('embedding'), // Optionally store embedding directly
+  // Neo4j sync tracking
+  neo4jId: varchar('neo4j_id', { length: 100 }), // ID in Neo4j graph
+  syncedAt: timestamp('synced_at'),
+  // Source tracking
+  sourcePaperId: uuid('source_paper_id').references(() => papers.id),
+  sourceSimulationId: uuid('source_simulation_id').references(() => simulations.id),
+  confidence: real('confidence').default(1.0).notNull(),
+  // Timestamps
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// Knowledge Graph Relationships table (domain-aware)
+export const kgRelationships = pgTable('kg_relationships', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  projectId: uuid('project_id').references(() => projects.id).notNull(),
+  // Source and target entities
+  sourceEntityId: uuid('source_entity_id').references(() => kgEntities.id).notNull(),
+  targetEntityId: uuid('target_entity_id').references(() => kgEntities.id).notNull(),
+  // Domain-aware relationship type
+  domainId: domainIdEnum('domain_id').notNull(),
+  relationshipType: varchar('relationship_type', { length: 100 }).notNull(), // e.g., 'regulates', 'catalyzes'
+  semanticType: semanticTypeEnum('semantic_type').notNull(),
+  // Properties
+  properties: jsonb('properties').default({}).notNull(),
+  confidence: real('confidence').default(1.0).notNull(),
+  // Neo4j sync
+  neo4jId: varchar('neo4j_id', { length: 100 }),
+  syncedAt: timestamp('synced_at'),
+  // Source tracking
+  sourcePaperId: uuid('source_paper_id').references(() => papers.id),
+  // Timestamps
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ one, many }) => ({
   settings: one(userSettings),
@@ -445,6 +512,41 @@ export const paperEquationsRelations = relations(paperEquations, ({ one }) => ({
   }),
 }));
 
+export const kgEntitiesRelations = relations(kgEntities, ({ one, many }) => ({
+  project: one(projects, {
+    fields: [kgEntities.projectId],
+    references: [projects.id],
+  }),
+  sourcePaper: one(papers, {
+    fields: [kgEntities.sourcePaperId],
+    references: [papers.id],
+  }),
+  sourceSimulation: one(simulations, {
+    fields: [kgEntities.sourceSimulationId],
+    references: [simulations.id],
+  }),
+  outgoingRelationships: many(kgRelationships),
+}));
+
+export const kgRelationshipsRelations = relations(kgRelationships, ({ one }) => ({
+  project: one(projects, {
+    fields: [kgRelationships.projectId],
+    references: [projects.id],
+  }),
+  sourceEntity: one(kgEntities, {
+    fields: [kgRelationships.sourceEntityId],
+    references: [kgEntities.id],
+  }),
+  targetEntity: one(kgEntities, {
+    fields: [kgRelationships.targetEntityId],
+    references: [kgEntities.id],
+  }),
+  sourcePaper: one(papers, {
+    fields: [kgRelationships.sourcePaperId],
+    references: [papers.id],
+  }),
+}));
+
 // Password reset tokens table
 export const passwordResetTokens = pgTable('password_reset_tokens', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -488,3 +590,7 @@ export type PaperConcept = typeof paperConcepts.$inferSelect;
 export type NewPaperConcept = typeof paperConcepts.$inferInsert;
 export type PaperEquation = typeof paperEquations.$inferSelect;
 export type NewPaperEquation = typeof paperEquations.$inferInsert;
+export type KgEntity = typeof kgEntities.$inferSelect;
+export type NewKgEntity = typeof kgEntities.$inferInsert;
+export type KgRelationship = typeof kgRelationships.$inferSelect;
+export type NewKgRelationship = typeof kgRelationships.$inferInsert;

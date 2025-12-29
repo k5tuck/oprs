@@ -1,3 +1,7 @@
+// Domain system exports
+export * from './domains';
+export * from './domain-registry';
+
 // Agent types
 export type AgentRole =
   | 'researcher'
@@ -37,6 +41,10 @@ export interface ResearchProject {
   ownerId: string;
   collaboratorIds: string[];
   tags: string[];
+  // Domain configuration
+  domainId: import('./domains').DomainId;
+  subdomains: import('./domains').SubdomainId[];
+  domainConfig?: import('./domains').ProjectDomainConfig;
 }
 
 export interface ResearchDocument {
@@ -90,7 +98,9 @@ export interface FDTDSimulation {
 export interface KnowledgeNode {
   id: string;
   label: string;
-  type: 'concept' | 'paper' | 'author' | 'equation' | 'experiment';
+  type: string; // Domain-specific entity type (e.g., 'gene', 'molecule', 'vacuum_field')
+  category: 'concept' | 'entity' | 'process' | 'property' | 'measurement' | 'structure';
+  domainId: import('./domains').DomainId;
   properties: Record<string, unknown>;
   embedding?: number[];
 }
@@ -99,8 +109,11 @@ export interface KnowledgeEdge {
   id: string;
   sourceId: string;
   targetId: string;
-  type: string;
+  type: string; // Domain-specific relationship type
+  semanticType: 'causes' | 'contains' | 'transforms' | 'measures' | 'describes' | 'contradicts' | 'supports' | 'requires' | 'produces' | 'inhibits' | 'catalyzes' | 'binds' | 'interacts';
+  domainId: import('./domains').DomainId;
   properties?: Record<string, unknown>;
+  confidence?: number;
 }
 
 // User and auth types

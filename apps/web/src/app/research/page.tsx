@@ -94,6 +94,8 @@ export default function ResearchPage() {
     name: '',
     description: '',
     tags: '',
+    domainId: 'physics' as 'physics' | 'biology' | 'chemistry' | 'materials_science' | 'earth_science' | 'interdisciplinary',
+    subdomains: [] as string[],
   });
   const [newPaper, setNewPaper] = useState({
     title: '',
@@ -152,7 +154,7 @@ export default function ResearchPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       setShowNewProject(false);
-      setNewProject({ name: '', description: '', tags: '' });
+      setNewProject({ name: '', description: '', tags: '', domainId: 'physics', subdomains: [] });
     },
   });
 
@@ -243,6 +245,8 @@ export default function ResearchPage() {
       name: newProject.name,
       description: newProject.description,
       tags: newProject.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      domainId: newProject.domainId,
+      subdomains: newProject.subdomains,
     });
   };
 
@@ -823,6 +827,97 @@ export default function ResearchPage() {
                 }
                 placeholder="Describe the research objectives..."
               />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-medium">Research Domain</label>
+                <select
+                  className="w-full mt-1 h-10 rounded-md border px-3"
+                  value={newProject.domainId}
+                  onChange={(e) =>
+                    setNewProject({
+                      ...newProject,
+                      domainId: e.target.value as typeof newProject.domainId,
+                      subdomains: [], // Reset subdomains when domain changes
+                    })
+                  }
+                >
+                  <option value="physics">Physics</option>
+                  <option value="biology">Biology</option>
+                  <option value="chemistry">Chemistry</option>
+                  <option value="materials_science">Materials Science</option>
+                  <option value="earth_science">Earth Science</option>
+                  <option value="interdisciplinary">Interdisciplinary</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-sm font-medium">Subdomains</label>
+                <select
+                  className="w-full mt-1 h-10 rounded-md border px-3"
+                  multiple={false}
+                  value={newProject.subdomains[0] || ''}
+                  onChange={(e) =>
+                    setNewProject({
+                      ...newProject,
+                      subdomains: e.target.value ? [e.target.value] : [],
+                    })
+                  }
+                >
+                  <option value="">Select subdomain...</option>
+                  {newProject.domainId === 'physics' && (
+                    <>
+                      <option value="quantum_mechanics">Quantum Mechanics</option>
+                      <option value="electromagnetism">Electromagnetism</option>
+                      <option value="thermodynamics">Thermodynamics</option>
+                      <option value="plasma_physics">Plasma Physics</option>
+                      <option value="fluid_dynamics">Fluid Dynamics</option>
+                      <option value="condensed_matter">Condensed Matter</option>
+                      <option value="particle_physics">Particle Physics</option>
+                      <option value="astrophysics">Astrophysics</option>
+                    </>
+                  )}
+                  {newProject.domainId === 'biology' && (
+                    <>
+                      <option value="molecular_biology">Molecular Biology</option>
+                      <option value="genetics">Genetics</option>
+                      <option value="cell_biology">Cell Biology</option>
+                      <option value="physiology">Physiology</option>
+                      <option value="neuroscience">Neuroscience</option>
+                      <option value="ecology">Ecology</option>
+                      <option value="bioinformatics">Bioinformatics</option>
+                      <option value="structural_biology">Structural Biology</option>
+                    </>
+                  )}
+                  {newProject.domainId === 'chemistry' && (
+                    <>
+                      <option value="organic_chemistry">Organic Chemistry</option>
+                      <option value="inorganic_chemistry">Inorganic Chemistry</option>
+                      <option value="physical_chemistry">Physical Chemistry</option>
+                      <option value="biochemistry">Biochemistry</option>
+                      <option value="computational_chemistry">Computational Chemistry</option>
+                      <option value="materials_chemistry">Materials Chemistry</option>
+                      <option value="electrochemistry">Electrochemistry</option>
+                    </>
+                  )}
+                  {newProject.domainId === 'materials_science' && (
+                    <>
+                      <option value="nanomaterials">Nanomaterials</option>
+                      <option value="polymers">Polymers</option>
+                      <option value="ceramics">Ceramics</option>
+                      <option value="metals">Metals</option>
+                      <option value="composites">Composites</option>
+                    </>
+                  )}
+                  {newProject.domainId === 'earth_science' && (
+                    <>
+                      <option value="geology">Geology</option>
+                      <option value="meteorology">Meteorology</option>
+                      <option value="oceanography">Oceanography</option>
+                      <option value="climate_science">Climate Science</option>
+                    </>
+                  )}
+                </select>
+              </div>
             </div>
             <div>
               <label className="text-sm font-medium">Tags (comma-separated)</label>

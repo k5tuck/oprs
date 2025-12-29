@@ -90,7 +90,7 @@ function PlasmaCore({
   formationProgress?: number;
 }) {
   const plasmaRef = useRef<THREE.Group>(null);
-  const coreRef = useRef<THREE.Mesh>(null);
+  const coreMaterialRef = useRef<THREE.MeshBasicMaterial>(null);
   const timeRef = useRef(0);
 
   // Temperature to color mapping (keV -> color)
@@ -111,10 +111,9 @@ function PlasmaCore({
   // Animate plasma
   useFrame((state, delta) => {
     timeRef.current += delta;
-    if (coreRef.current) {
-      const material = coreRef.current.material as THREE.MeshBasicMaterial;
+    if (coreMaterialRef.current) {
       const pulse = 0.6 + 0.4 * Math.sin(timeRef.current * 3 + fusionRate * 10);
-      material.opacity = formationProgress * pulse * (0.4 + fusionRate * 0.6);
+      coreMaterialRef.current.opacity = formationProgress * pulse * (0.4 + fusionRate * 0.6);
     }
     if (plasmaRef.current) {
       plasmaRef.current.rotation.y += delta * 0.5;
@@ -133,7 +132,7 @@ function PlasmaCore({
           <group ref={plasmaRef}>
             <Torus args={[scaledRadius, scaledRadius / aspectRatio, 32, 64]}>
               <meshBasicMaterial
-                ref={coreRef}
+                ref={coreMaterialRef}
                 color={plasmaColor}
                 transparent
                 opacity={0.6}
@@ -177,7 +176,7 @@ function PlasmaCore({
           <group ref={plasmaRef}>
             <Cylinder args={[scaledRadius * 0.3, scaledRadius * 0.3, scaledRadius * 3, 32]}>
               <meshBasicMaterial
-                ref={coreRef}
+                ref={coreMaterialRef}
                 color={plasmaColor}
                 transparent
                 opacity={0.5}
@@ -199,7 +198,7 @@ function PlasmaCore({
           <group ref={plasmaRef}>
             <Sphere args={[scaledRadius * 0.8, 32, 32]} scale={[1, 1.5, 1]}>
               <meshBasicMaterial
-                ref={coreRef}
+                ref={coreMaterialRef}
                 color={plasmaColor}
                 transparent
                 opacity={0.5}
@@ -221,7 +220,7 @@ function PlasmaCore({
           <group ref={plasmaRef}>
             <Sphere args={[scaledRadius * 0.3, 32, 32]}>
               <meshBasicMaterial
-                ref={coreRef}
+                ref={coreMaterialRef}
                 color={plasmaColor}
                 transparent
                 opacity={0.8 * formationProgress}
@@ -256,7 +255,7 @@ function PlasmaCore({
           <group ref={plasmaRef}>
             <Cylinder args={[scaledRadius * 0.2, scaledRadius * 0.2, scaledRadius * 2, 32]}>
               <meshBasicMaterial
-                ref={coreRef}
+                ref={coreMaterialRef}
                 color={plasmaColor}
                 transparent
                 opacity={0.6}
@@ -282,7 +281,7 @@ function PlasmaCore({
           <group ref={plasmaRef}>
             <Sphere args={[scaledRadius * 0.5, 32, 32]}>
               <meshBasicMaterial
-                ref={coreRef}
+                ref={coreMaterialRef}
                 color={plasmaColor}
                 transparent
                 opacity={0.5}
@@ -317,7 +316,7 @@ function PlasmaCore({
             {/* Plasma pinch at top */}
             <Sphere args={[scaledRadius * 0.3, 16, 16]} position={[0, scaledRadius, 0]}>
               <meshBasicMaterial
-                ref={coreRef}
+                ref={coreMaterialRef}
                 color={plasmaColor}
                 transparent
                 opacity={0.7}
@@ -343,7 +342,7 @@ function PlasmaCore({
           <group ref={plasmaRef}>
             <Sphere args={[scaledRadius, 32, 32]}>
               <meshBasicMaterial
-                ref={coreRef}
+                ref={coreMaterialRef}
                 color={plasmaColor}
                 transparent
                 opacity={0.5}
